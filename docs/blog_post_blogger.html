@@ -1,0 +1,295 @@
+<!--===== BEGIN BLOGGER PASTE =====-->
+<div class="torchtpu-lens-blog-post" style="color: #1c1b18; font-family: Georgia, 'Times New Roman', serif; font-size: 18.5px; line-height: 1.76; margin: 0px auto; max-width: 780px;">
+  <!-- Absorbs Blogger theme .post-body:first-letter and .post-body:first-line overrides cleanly -->
+  <div aria-hidden="true" style="font-size: 1px; height: 1px; line-height: 1px; opacity: 0; overflow: hidden; text-align: center;">&nbsp;</div>
+
+  <!-- Masthead Banner -->
+  <div style="background: #0b0e14; border-radius: 8px; border: 1px solid #1e2533; color: #f8fafc; margin-bottom: 36px; padding: 34px 32px 30px; text-align: left;">
+    <div style="color: #10b981; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; margin-bottom: 12px; text-transform: uppercase;">
+      TORCHTPU SPRINT &middot; GOOGLE COLAB TPU v5e &middot; PALLAS JAX_OP &middot; VISUAL XPROF
+    </div>
+    <h1 style="color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 31px; font-weight: 800; line-height: 1.22; margin: 0px 0px 14px;">
+      TorchTPU-Lens: Serving, LoRA Fine-Tuning, and Live Pallas/XProf Inspection on a Free Colab TPU
+    </h1>
+    <p style="color: #94a3b8; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.55; margin: 0px 0px 22px; max-width: 680px;">
+      Turning the hardest PyTorch-on-TPU developer mysteries&mdash;XLA recompilation stalls, writing custom Pallas kernels via <code>torch.tpu.pallas.jax_op</code>, and decoding <code>.xplane.pb</code> traces without TensorFlow&mdash;into a self-contained 4-tab visual playground provisioned straight from the terminal with <code>google-colab-cli</code>.
+    </p>
+    <div style="border-top: 1px solid #1e2533; color: #94a3b8; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 14px;">
+      By <strong style="color: #e2e8f0;">Rabimba Karanjai</strong> &middot;
+      <a href="https://github.com/rabimba/torchtpu-lens" rel="noopener" style="color: #38bdf8; font-weight: 600; text-decoration: underline;" target="_blank">GitHub Repository</a> &middot;
+      <a href="https://colab.research.google.com/github/rabimba/torchtpu-lens/blob/main/notebooks/torchtpu_lens_colab.ipynb" rel="noopener" style="color: #10b981; font-weight: 600; text-decoration: underline;" target="_blank">Open in Colab TPU</a>
+    </div>
+  </div>
+
+  <!-- Opening -->
+  <p style="margin: 0 0 22px 0;">
+    If you have spent any time running PyTorch workloads on Google Cloud TPUs using <code>torch_tpu</code>, you have probably noticed an awkward gap in the developer experience. Most official examples either stop at a toy matrix multiplication or assume you already have a dedicated multi-host TPU Cloud VM wired up to a standalone TensorBoard server.
+  </p>
+
+  <p style="margin: 0 0 22px 0;">
+    Meanwhile, what a working PyTorch developer actually wants is simple: spin up an LLM on a <strong>free Google Colab TPU</strong> (<code>v5e-1</code> with 16 GiB HBM), see why <code>torch.compile(backend="tpu")</code> suddenly freezes for twenty seconds mid-generation, try a real custom Pallas kernel from PyTorch without fighting obscure binding errors, and inspect what the TPU spent its cycles on without installing TensorFlow into a PyTorch environment.
+  </p>
+
+  <p style="margin: 0 0 26px 0;">
+    For the TorchTPU Sprint, I built <strong>TorchTPU-Lens</strong>&mdash;a small, self-contained, Apache-2.0 developer toolkit and 4-tab Gradio visual playground that brings all of those pieces together in one place. Even better, using Google&rsquo;s official <code>googlecolab/google-colab-cli</code>, you can provision the free Colab TPU runtime, run the verification suite, pull down real <code>.xplane.pb</code> hardware traces, and launch the live public dashboard directly from your terminal.
+  </p>
+
+  <!-- Inline SVG Architecture Diagram -->
+  <div style="background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 20px 22px; margin: 28px 0; text-align: center;">
+    <svg viewBox="0 0 740 245" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TorchTPU-Lens end-to-end architecture on free Colab TPU v5e-1">
+      <rect x="0" y="0" width="740" height="245" rx="6" fill="#0f172a"/>
+      <text x="20" y="28" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">TORCHTPU-LENS END-TO-END FLOW (FREE COLAB TPU v5e-1)</text>
+
+      <!-- Box 1: Local CLI -->
+      <rect x="20" y="52" width="165" height="92" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="102" y="78" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700">Developer Terminal</text>
+      <text x="102" y="99" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11">google-colab-cli</text>
+      <text x="102" y="116" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">colab new --tpu v5e1</text>
+      <text x="102" y="132" text-anchor="middle" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">colab exec / download</text>
+
+      <!-- Arrow 1->2 -->
+      <line x1="185" y1="98" x2="225" y2="98" stroke="#64748b" stroke-width="2"/>
+      <polygon points="225,93 235,98 225,103" fill="#64748b"/>
+
+      <!-- Box 2: Colab TPU Runtime -->
+      <rect x="235" y="45" width="250" height="145" rx="6" fill="#111827" stroke="#10b981" stroke-width="1.5"/>
+      <text x="360" y="68" text-anchor="middle" fill="#10b981" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700">Colab TPU v5e-1 (16 GiB HBM)</text>
+      <rect x="250" y="80" width="220" height="28" rx="4" fill="#1e293b"/>
+      <text x="360" y="98" text-anchor="middle" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11">Static 128-Bucket Serving &amp; BF16 LoRA</text>
+      <rect x="250" y="115" width="220" height="28" rx="4" fill="#1e293b"/>
+      <text x="360" y="133" text-anchor="middle" fill="#a7f3d0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11">Pallas jax_op (128&times;1024 VMEM Sampler)</text>
+      <rect x="250" y="150" width="220" height="28" rx="4" fill="#1e293b"/>
+      <text x="360" y="168" text-anchor="middle" fill="#fde68a" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11">TpuProfilerConfig &rarr; .xplane.pb</text>
+
+      <!-- Arrow 2->3 -->
+      <line x1="485" y1="98" x2="525" y2="98" stroke="#64748b" stroke-width="2"/>
+      <polygon points="525,93 535,98 525,103" fill="#64748b"/>
+
+      <!-- Box 3: Pure-Python Parser & UI -->
+      <rect x="535" y="52" width="185" height="128" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="627" y="78" text-anchor="middle" fill="#f59e0b" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="700">4-Tab Gradio UI</text>
+      <text x="627" y="99" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">1. Serving &amp; Recompiles</text>
+      <text x="627" y="116" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">2. BF16 LoRA Fine-Tuner</text>
+      <text x="627" y="133" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">3. Pure-Python XProf</text>
+      <text x="627" y="150" text-anchor="middle" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5">4. Pallas jax_op Sandbox</text>
+      <text x="627" y="169" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700">Public gradio.live Tunnel</text>
+
+      <!-- Bottom bar -->
+      <text x="20" y="222" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11">
+        Persistent Disk Caches: TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT &bull; XLA_CACHE_DIR &bull; JAX_COMPILATION_CACHE_DIR
+      </text>
+    </svg>
+    <p style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #94a3b8; margin: 10px 0 0 0;">
+      Everything executes inside a single free-tier Google Colab <code>v5e-1</code> TPU runtime (<code>torch==2.14.1+cpu</code> + preinstalled <code>torch_tpu</code> + <code>jax==0.11.2</code>).
+    </p>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 1: WHY TORCHTPU NEEDS THIS
+       ===================================================================== -->
+  <h2 style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 24px; font-weight: 800; color: #0f172a; margin: 38px 0 14px 0;">
+    1. Why TorchTPU Changes the Equation (and Where Developers Get Stuck)
+  </h2>
+
+  <p style="margin: 0 0 20px 0;">
+    Modern TorchTPU bridges PyTorch directly onto Google TPUs via the <code>PrivateUse1</code> / <code>torch.accelerator</code> subsystem and a dedicated <code>torch.compile(backend="tpu")</code> path, alongside <code>torch.tpu.pallas.jax_op</code> for dropping down to custom Pallas kernels without leaving PyTorch. On a free Colab <code>TPU v5e</code> runtime, <code>torch_tpu</code> is even preinstalled right alongside <code>jax==0.11.2</code> and <code>transformers==5.22.1</code>.
+  </p>
+
+  <p style="margin: 0 0 20px 0;">
+    Yet developers moving from CUDA GPUs to TorchTPU consistently hit four surprises:
+  </p>
+
+  <ul style="margin: 0 0 24px 0; padding-left: 24px;">
+    <li style="margin-bottom: 10px;"><strong>Dynamic shapes trigger silent XLA recompiles:</strong> Appending one token per autoregressive step changes tensor shapes every iteration, stalling generation while XLA re-traces and re-lowers HLO graphs.</li>
+    <li style="margin-bottom: 10px;"><strong><code>torch.tpu.is_available()</code> traps:</strong> In recent <code>torch_tpu</code> builds, several <code>torch.tpu.*</code> inspection methods are marked <code>@internal_only</code> or experimental; public user code is meant to use <code>torch.accelerator.is_available()</code>, <code>device_count()</code>, and <code>synchronize()</code>.</li>
+    <li style="margin-bottom: 10px;"><strong><code>jax_op</code> annotation &amp; scalar pitfalls:</strong> <code>torch.tpu.pallas.jax_op</code> inspects function signatures with <code>eval_str=True</code>, and passing Python floats (like sampling temperature) into a compiled kernel forces graph recompilation unless passed inside a fixed-shape tensor.</li>
+    <li style="margin-bottom: 10px;"><strong>Profiling dependency conflicts:</strong> Installing TensorFlow/TensorBoard just to read an XProf <code>.xplane.pb</code> file frequently collides with PyTorch/JAX pins in Colab.</li>
+  </ul>
+
+  <div role="note" style="background: #f6f4ee; border-left: 3px solid #0f766e; padding: 18px 22px; margin: 28px 0; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;">
+    <div style="font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0f766e; margin-bottom: 6px;">
+      Gemma 4 Ready + Zero-Config Ungated Fallback
+    </div>
+    <p style="margin: 0; font-size: 15.5px; line-height: 1.6; color: #262522;">
+      <code>torchtpu-lens</code> targets <code>google/gemma-4-E2B-it</code> in <code>bfloat16</code> when an <code>HF_TOKEN</code> is present (fitting comfortably inside a free <code>v5e-1</code>&rsquo;s 16 GiB HBM), and automatically switches to ungated <code>Qwen/Qwen3-1.7B</code> when no token is configured so anyone can clone and run every tab immediately.
+    </p>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 2: FOUR FUNCTIONALITIES IN ACTION
+       ===================================================================== -->
+  <h2 style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 24px; font-weight: 800; color: #0f172a; margin: 38px 0 14px 0;">
+    2. Walking Through All Four Functionalities Live on Colab TPU v5e
+  </h2>
+
+  <p style="margin: 0 0 22px 0;">
+    Every screencast and measurement below was captured directly against a live free-tier Colab <code>TPU v5e</code> session (<code>16.0 GiB</code> HBM, <code>torch==2.14.1+cpu</code>, <code>torch_tpu</code>, <code>Qwen/Qwen3-1.7B</code> fallback).
+  </p>
+
+  <!-- TAB 1 -->
+  <h3 style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 700; color: #111827; margin: 30px 0 10px 0;">
+    Tab 1: Serving &amp; XLA Recompile Visualizer
+  </h3>
+
+  <p style="margin: 0 0 18px 0;">
+    Tab 1 lets you run the exact same prompt across four execution modes: <code>eager</code>, <code>compile_dynamic</code>, <code>compile_static</code>, and <code>compile_static_pallas</code>. In <code>compile_dynamic</code>, inputs stay unpadded and grow by one token per step; on our live <code>v5e-1</code> run, the cold dynamic pass triggered <strong>8 graph compilations</strong>, stalling Time to First Token at <strong>19,305.21 ms</strong> (<code>0.07 tok/s</code>). Switching to <code>compile_static_pallas</code> pads sequences to <code>128</code>-aligned static buckets (<code>[128, 256, 512, 1024]</code>) and keeps sampling on-device inside our Pallas kernel&mdash;jumping to <strong>6.3&ndash;7.83 tok/s</strong> with <strong>0 new XLA compiles</strong> across varying prompt lengths.
+  </p>
+
+  <!-- BLOGGER MEDIA SLOT 1: Upload docs/media/tab1_serving_recompiles.gif (or .mp4) in Blogger and replace src if uploading via Blogger UI -->
+  <figure style="margin: 24px 0 30px 0; text-align: center;">
+    <img src="https://raw.githubusercontent.com/rabimba/torchtpu-lens/main/docs/media/tab1_serving_recompiles.gif" alt="Screencast of Tab 1 Serving and Recompile Visualizer running on Colab TPU v5e" style="max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);" />
+    <figcaption style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #475569; margin-top: 8px;">
+      Screencast 1: Comparing <code>compile_dynamic</code> against <code>compile_static_pallas</code> (128-token static bucket, 0 new compiles) on live Colab <code>TPU v5e</code>.
+    </figcaption>
+  </figure>
+
+  <!-- TAB 2 -->
+  <h3 style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 700; color: #111827; margin: 30px 0 10px 0;">
+    Tab 2: 2-Minute BF16 LoRA Fine-Tuner (Compile Once, Train at 45 ms/Step)
+  </h3>
+
+  <p style="margin: 0 0 18px 0;">
+    Fine-tuning on a single 16 GiB TPU doesn&rsquo;t require complex distributed setups if you freeze base weights in <code>bfloat16</code> and attach rank-8 PEFT LoRA adapters (<code>q_proj</code>, <code>v_proj</code>). By pre-tokenizing and statically padding every training batch to <code>max_length=128</code>, XLA compiles the forward+backward LoRA graph exactly once. On live <code>TPU v5e</code>, Step 1 took <strong>52,049.21 ms</strong> to compile; Steps 2 through 12 then ran at <strong>41&ndash;52 ms/step</strong> (over <strong>1,000&times; faster</strong>), driving loss down from <code>5.69</code> to <code>3.57</code>, and persistent disk caching brought Step 1 down to <strong>63.96 ms</strong> on subsequent runs. You can also click <em>Compare Base vs. LoRA</em> to toggle adapter layers on and off in place.
+  </p>
+
+  <!-- BLOGGER MEDIA SLOT 2: Upload docs/media/tab2_lora_finetuner.gif (or .mp4) in Blogger -->
+  <figure style="margin: 24px 0 30px 0; text-align: center;">
+    <img src="https://raw.githubusercontent.com/rabimba/torchtpu-lens/main/docs/media/tab2_lora_finetuner.gif" alt="Screencast of Tab 2 BF16 LoRA Fine-Tuner running 12 steps on Colab TPU v5e" style="max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);" />
+    <figcaption style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #475569; margin-top: 8px;">
+      Screencast 2: Live 12-step <code>bfloat16</code> LoRA fine-tuning curve and per-step latency on Colab <code>TPU v5e</code> (<code>45.0 ms/step</code>, <code>Compile Delta: 0</code>).
+    </figcaption>
+  </figure>
+
+  <!-- TAB 3 -->
+  <h3 style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 700; color: #111827; margin: 30px 0 10px 0;">
+    Tab 3: Zero-TensorFlow XProf Visual Inspector
+  </h3>
+
+  <p style="margin: 0 0 18px 0;">
+    Tab 3 wraps a single generation pass with <code>torch.profiler.profile</code> configured via <code>torch.tpu.profiler.TpuProfilerConfig(run_dir=...)</code> and <code>ProfilerActivity.TPU</code>, writes the native OpenXLA <code>.xplane.pb</code> trace, and decodes the protobuf wire format directly in pure Python (<code>xprof_lite.py</code>)&mdash;zero TensorFlow dependency required. On our captured <code>v5e-1</code> trace (<code>total_device_ms: 206.38 ms</code> across 7 planes), it immediately surfaced <code>74.34 ms</code> in MXU matmul fusions, <code>7.26 ms</code> inside our custom Pallas <code>jax_op</code> kernel, <code>23.97 ms</code> in pad/layout conversions, <code>3.56 ms</code> in attention, and <code>72</code> host-device synchronizations.
+  </p>
+
+  <!-- BLOGGER MEDIA SLOT 3: Upload docs/media/tab3_xprof_inspector.gif (or .mp4) in Blogger -->
+  <figure style="margin: 24px 0 30px 0; text-align: center;">
+    <img src="https://raw.githubusercontent.com/rabimba/torchtpu-lens/main/docs/media/tab3_xprof_inspector.gif" alt="Screencast of Tab 3 Visual XProf Inspector capturing and decoding a live .xplane.pb trace on Colab TPU v5e" style="max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);" />
+    <figcaption style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #475569; margin-top: 8px;">
+      Screencast 3: Capturing a live <code>.xplane.pb</code> trace on <code>TPU v5e</code> and decoding TPU op breakdown + host sync counts in pure Python.
+    </figcaption>
+  </figure>
+
+  <!-- TAB 4 -->
+  <h3 style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 700; color: #111827; margin: 30px 0 10px 0;">
+    Tab 4: Pallas <code>jax_op</code> Sandbox
+  </h3>
+
+  <p style="margin: 0 0 18px 0;">
+    Finally, Tab 4 gives developers an interactive testbed for writing custom Pallas kernels inside PyTorch. Our ~150-line <code>pallas_sampler.py</code> implements a VMEM-tiled (<code>128 &times; 1024</code>) fused temperature scaling + Gumbel-max sampler via <code>torch.tpu.pallas.jax_op</code>, keeping full <code>[B, V]</code> probability tensors out of HBM. Adjusting batch size, vocabulary size, or temperature runs live parity checks against eager PyTorch&mdash;achieving <code>Exact Parity vs PyTorch Eager: True</code> in <strong>0.793 ms</strong> on <code>(128, 4096)</code> tiles with <strong>0 XLA recompiles</strong> across varying temperatures.
+  </p>
+
+  <!-- BLOGGER MEDIA SLOT 4: Upload docs/media/tab4_pallas_sandbox.gif (or .mp4) in Blogger -->
+  <figure style="margin: 24px 0 30px 0; text-align: center;">
+    <img src="https://raw.githubusercontent.com/rabimba/torchtpu-lens/main/docs/media/tab4_pallas_sandbox.gif" alt="Screencast of Tab 4 Pallas jax_op Sandbox verifying exact parity on Colab TPU v5e" style="max-width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);" />
+    <figcaption style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #475569; margin-top: 8px;">
+      Screencast 4: Live parity and kernel latency test (<code>0.793 ms</code>, <code>Exact Parity: True</code>) for <code>torch.tpu.pallas.jax_op</code> on <code>TPU v5e</code>.
+    </figcaption>
+  </figure>
+
+  <!-- =====================================================================
+       SECTION 3: TECHNICAL DETAILS & WAR STORIES
+       ===================================================================== -->
+  <h2 style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 24px; font-weight: 800; color: #0f172a; margin: 38px 0 14px 0;">
+    3. Under the Hood: Five Practical TorchTPU &amp; Colab CLI Lessons
+  </h2>
+
+  <p style="margin: 0 0 20px 0;">
+    Building this end-to-end surfaced several subtle runtime details that are worth documenting for anyone building on TorchTPU or automating Colab TPUs:
+  </p>
+
+  <ol style="margin: 0 0 24px 0; padding-left: 24px;">
+    <li style="margin-bottom: 12px;">
+      <strong>Module-scope <code>jax</code> import under <code>from __future__ import annotations</code>:</strong> <code>torch.tpu.pallas.jax_op</code> calls <code>inspect.signature(inspect.unwrap(fn), eval_str=True)</code>. If you use postponed annotations and only import <code>jax</code> inside a helper function, binding throws a <code>NameError</code> on <code>jax.Array</code>. Importing <code>jax</code> at module scope fixes it cleanly.
+    </li>
+    <li style="margin-bottom: 12px;">
+      <strong>Pass runtime scalars in a fixed tensor, not Python floats:</strong> Passing <code>temperature</code> as a Python <code>float</code> forces XLA to recompile every time a slider moves. Packing <code>[temperature, valid_vocab_size, ...]</code> into an <code>[8] float32</code> device tensor keeps all shapes and static arguments constant across steps.
+    </li>
+    <li style="margin-bottom: 12px;">
+      <strong>Persistent compilation caches &amp; <code>/dev/shm</code>:</strong> Exporting <code>TORCH_TPU_TIER3_COMPILATION_CACHE_ROOT</code>, <code>XLA_CACHE_DIR</code>, and <code>JAX_COMPILATION_CACHE_DIR</code>&mdash;and symlinking <code>/dev/shm/torch_tpu_cache</code> when container shared memory is tight&mdash;cuts repeat startup time from ~52 seconds down to ~64 milliseconds.
+    </li>
+    <li style="margin-bottom: 12px;">
+      <strong>Colab&rsquo;s persistent Jupyter kernel holds <code>/dev/vfio/0</code>:</strong> Every <code>colab exec</code> invocation shares the same persistent IPython kernel process. Spawning a child subprocess (e.g., <code>subprocess.run(["pytest", ...])</code> or launching Gradio in a subprocess) fails with <code>The TPU is already in use by process with pid ...</code>. Running <code>pytest.main(...)</code> and <code>demo.launch(..., server_port=None, prevent_thread_lock=True)</code> <em>in-process</em> cleanly shares the kernel&rsquo;s initialized TPU context.
+    </li>
+    <li style="margin-bottom: 12px;">
+      <strong><code>google-colab-cli</code> field notes:</strong> Two quick local gotchas when automating Colab from the terminal: (a) <code>google-colab-cli</code> depends on <code>filelock.ReadWriteLock</code>, which silently evaluates to <code>None</code> on Python builds lacking <code>_sqlite3</code>&mdash;installing via <code>uv tool install --python /usr/bin/python3.12 google-colab-cli</code> solves it; and (b) <code>colab status -s &lt;name&gt;</code> exits <code>0</code> even when a session is not found, so provisioning scripts should check the status output text rather than just the exit code.
+    </li>
+  </ol>
+
+  <!-- Measured Summary Table -->
+  <div style="overflow-x: auto; margin: 28px 0;">
+    <table style="border-collapse: collapse; width: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 14px;">
+      <thead>
+        <tr style="background: #0f172a; color: #f8fafc; text-align: left;">
+          <th style="padding: 11px 14px; border: 1px solid #1e293b;">Workload / Check</th>
+          <th style="padding: 11px 14px; border: 1px solid #1e293b;">Environment</th>
+          <th style="padding: 11px 14px; border: 1px solid #1e293b;">Observed Live Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background: #ffffff;">
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">Pallas <code>jax_op</code> Sampler Gate</td>
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">Colab <code>TPU v5e</code> (16 GiB)</td>
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><code>PASSED</code> &middot; <code>0.793 ms</code> &middot; 0 recompiles across 8 temps</td>
+        </tr>
+        <tr style="background: #f8fafc;">
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">Dynamic vs. Static Serving</td>
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><code>Qwen/Qwen3-1.7B</code> (BF16)</td>
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">Cold dynamic <code>0.07 tok/s</code> vs. static Pallas <code>6.3&ndash;7.83 tok/s</code> (0 compiles)</td>
+        </tr>
+        <tr style="background: #ffffff;">
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">BF16 PEFT LoRA (<code>len=128</code>)</td>
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">Rank 8 (<code>q_proj</code>, <code>v_proj</code>)</td>
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">Step 1 cold <code>52,049 ms</code> &rarr; steady <code>45&ndash;52 ms/step</code> (warm Step 1: <code>63.96 ms</code>)</td>
+        </tr>
+        <tr style="background: #f8fafc;">
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">Pure-Python <code>.xplane.pb</code> Parser</td>
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;">No TensorFlow installed</td>
+          <td style="padding: 10px 14px; border: 1px solid #e2e8f0;"><code>206.38 ms</code> device time: <code>74.34 ms</code> MXU, <code>7.26 ms</code> Pallas, <code>72</code> host syncs</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- =====================================================================
+       SECTION 4: RUN IT YOURSELF
+       ===================================================================== -->
+  <h2 style="font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; font-size: 24px; font-weight: 800; color: #0f172a; margin: 38px 0 14px 0;">
+    4. Run It Yourself in 60 Seconds
+  </h2>
+
+  <p style="margin: 0 0 16px 0;">
+    You can either click the <em>Open in Colab</em> badge in the repository README or provision a free Colab <code>v5e-1</code> TPU straight from your terminal:
+  </p>
+
+  <pre style="background: #0b0e14; color: #e2e8f0; border-radius: 8px; padding: 18px 20px; overflow-x: auto; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 13.5px; line-height: 1.55; margin: 0 0 22px 0;"><code># 1. Install Google's official Colab CLI (using a Python build with sqlite3)
+uv tool install --python /usr/bin/python3.12 google-colab-cli
+colab whoami
+
+# 2. Clone TorchTPU-Lens and run end-to-end on a free Colab TPU
+git clone https://github.com/rabimba/torchtpu-lens.git
+cd torchtpu-lens
+
+# Optional: export HF_TOKEN=&lt;your_token&gt; to load google/gemma-4-E2B-it
+# Without HF_TOKEN, it automatically uses ungated Qwen/Qwen3-1.7B
+bash scripts/run_on_colab_tpu.sh --launch-ui
+
+# 3. Tear down the runtime when finished
+colab stop -s torchtpu-lens</code></pre>
+
+  <p style="margin: 0 0 24px 0;">
+    If you don&rsquo;t have a TPU session open and just want to inspect the dashboard layout or decode a downloaded <code>.xplane.pb</code> trace locally, <code>torchtpu-lens</code> also ships with an explicit offline UI preview (<code>torchtpu-lens ui --demo-offline</code>) and a standalone CLI trace decoder (<code>torchtpu-lens profile --file colab_artifacts/&lt;trace&gt;.xplane.pb</code>).
+  </p>
+
+  <p style="margin: 0 0 10px 0; color: #475569; font-size: 16px;">
+    Source code, Colab notebook, and all captured screencasts are available under Apache-2.0 at <a href="https://github.com/rabimba/torchtpu-lens" rel="noopener" style="color: #0f766e; font-weight: 600; text-decoration: underline;" target="_blank">github.com/rabimba/torchtpu-lens</a>.
+  </p>
+</div>
+<!--===== END BLOGGER PASTE =====-->
