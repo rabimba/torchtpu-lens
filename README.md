@@ -1,6 +1,7 @@
 # TorchTPU-Lens
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rabimba/torchtpu-lens/blob/main/notebooks/torchtpu_lens_colab.ipynb)
+[**Technical Deep-Dive Blog Post**](https://blog.rabimba.fyi/2026/12/torchtpu-lens-serving-lora-fine-tuning.html)
 
 **TorchTPU-Lens** is a lightweight, developer-focused interactive playground for **PyTorch on Google Cloud TPUs (`torch_tpu`)**—designed to run end-to-end on **free Google Colab TPUs** (`v2-8`, `v5e-1`, or `v6e-1`).
 
